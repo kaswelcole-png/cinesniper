@@ -298,7 +298,7 @@ export default function WatchPage() {
               className="absolute inset-0 h-full w-full"
               allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
               allowFullScreen
-              sandbox={sandboxed ? "allow-scripts allow-forms allow-presentation" : undefined}
+              sandbox={sandboxed ? "allow-scripts allow-forms allow-presentation allow-popups" : undefined}
               referrerPolicy="origin"
               tabIndex={0}
               onLoad={() => setLoading(false)}
