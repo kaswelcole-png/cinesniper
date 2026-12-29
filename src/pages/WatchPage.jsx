@@ -43,7 +43,7 @@ export default function WatchPage() {
   const [muted, setMuted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [sandboxed, setSandboxed] = useState(false);
+  const [sandboxed, setSandboxed] = useState(true);
   const [watchedEpisodes, setWatchedEpisodes] = useState([]);
   const shellRef = useRef(null);
 
@@ -298,7 +298,7 @@ export default function WatchPage() {
               className="absolute inset-0 h-full w-full"
               allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
               allowFullScreen
-              sandbox={sandboxed ? "allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation allow-presentation" : undefined}
+              sandbox={sandboxed ? "allow-scripts allow-forms allow-presentation" : undefined}
               referrerPolicy="origin"
               tabIndex={0}
               onLoad={() => setLoading(false)}

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:android": "vite build --mode capacitor",
+    "sync:android": "cap sync android",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview"
@@ -13,6 +15,7 @@
   "dependencies": {
     "@base44/sdk": "^0.8.72",
     "@base44/vite-plugin": "^1.0.57",
+    "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
     "@hello-pangea/dnd": "^18.0.1",
     "@hookform/resolvers": "^5.9.1",
@@ -88,6 +91,8 @@
     "zod": "~4.6.7"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@cloudflare/vite-plugin": "^1.54.6",
     "@eslint/js": "^9.19.0",
     "@vitejs/plugin-react": "^6.0.5",

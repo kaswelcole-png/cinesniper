@@ -24,32 +24,39 @@ const BROWSER_PREBUNDLE = [
   "seroval", "seroval-plugins/web", "cookie-es",
 ];
 
-export default defineConfig({
-  base: process.env.GITHUB_PAGES === "true" ? "/cinesniper/" : "/",
-  optimizeDeps: { include: [...PREBUNDLE, ...BROWSER_PREBUNDLE] },
-  environments: {
-    ssr: {
-      optimizeDeps: { include: PREBUNDLE },
-      // Source maps for the Worker only, never served: they let Base44 point an error's stack at the app's own
-      // files. Without the sources, so the app's code isn't copied into them. The browser build gets none.
-      build: { sourcemap: true, rolldownOptions: { output: { sourcemapExcludeSources: true } } },
+export default defineConfig(({ mode }) => {
+  const isCapacitorBuild = mode === "capacitor";
+  const isGitHubPagesBuild = process.env.GITHUB_PAGES === "true" && !isCapacitorBuild;
+
+  return {
+    base: isGitHubPagesBuild ? "/cinesniper/" : "/",
+    optimizeDeps: { include: [...PREBUNDLE, ...BROWSER_PREBUNDLE] },
+    environments: {
+      ssr: {
+        optimizeDeps: { include: PREBUNDLE },
+        // Source maps for the Worker only, never served: they let Base44 point an error's stack at the app's own
+        // files. Without the sources, so the app's code isn't copied into them. The browser build gets none.
+        build: { sourcemap: true, rolldownOptions: { output: { sourcemapExcludeSources: true } } },
+      },
     },
-  },
-  plugins: [
-    base44({
-      hmrNotifier: true,
-      navigationNotifier: true,
-      analyticsTracker: true,
-      visualEditAgent: true,
-    }),
-    // No inspector: a restarted dev server would race the old one for port 9229 and crash.
-    cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false }),
-    tanstackStart({
-      srcDirectory: "src",
-      ...(process.env.GITHUB_PAGES === "true"
-        ? { spa: { enabled: true, prerender: { outputPath: "/cinesniper/_shell" } } }
-        : {}),
-    }),
-    react(),
-  ],
+    plugins: [
+      base44({
+        hmrNotifier: true,
+        navigationNotifier: true,
+        analyticsTracker: true,
+        visualEditAgent: true,
+      }),
+      // No inspector: a restarted dev server would race the old one for port 9229 and crash.
+      cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false }),
+      tanstackStart({
+        srcDirectory: "src",
+        ...(isGitHubPagesBuild
+          ? { spa: { enabled: true, prerender: { outputPath: "/cinesniper/_shell" } } }
+          : isCapacitorBuild
+            ? { spa: { enabled: true, prerender: { outputPath: "/index" } } }
+            : {}),
+      }),
+      react(),
+    ],
+  };
 });

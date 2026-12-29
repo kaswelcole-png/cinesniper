@@ -26,9 +26,9 @@ export const MIRROR_HOSTS = [
 // Order here is the order shown in the player. First entry is the default.
 // Every server carries a generic name so no provider brand is shown.
 export const PLAYER_SERVERS = {
-  // The original servers, in their original order.
-  vidzen: { name: "Server 1", url: path("https://vidzen.fun") },
+  // Server 1 is intentionally listed second.
   cinesrc: { name: "Server 2", url: path("https://cinesrc.st/embed") },
+  vidzen: { name: "Server 1", url: path("https://vidzen.fun") },
   vidy: { name: "Server 3", url: path("https://vidy.st") },
   vidlink: { name: "Server 4", url: path("https://vidlink.pro") },
   embedmaster: { name: "Server 5", url: path("https://embedmaster.link") },

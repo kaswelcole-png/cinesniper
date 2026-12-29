@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
+import { App as CapacitorApp } from "@capacitor/app";
 import TvExitDialog from "@/components/TvExitDialog";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -61,6 +63,35 @@ const TvCommandRouter = () => {
   return null;
 };
 
+const NativeBackButtonHandler = () => {
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+
+    let disposed = false;
+    let listener;
+    CapacitorApp.addListener("backButton", () => {
+      window.dispatchEvent(new CustomEvent("cinider:native-back"));
+    })
+      .then((handle) => {
+        if (disposed) {
+          void handle.remove();
+        } else {
+          listener = handle;
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to register the native back-button handler", error);
+      });
+
+    return () => {
+      disposed = true;
+      if (listener) void listener.remove();
+    };
+  }, []);
+
+  return null;
+};
+
 // Persist/restore in the background so queries are never gated on cache restore
 // (a stuck restore would leave every list empty).
 if (typeof window !== "undefined") {
@@ -91,6 +122,7 @@ const App = () => {
           <Sonner />
           <Router basename={isNative ? undefined : import.meta.env.BASE_URL}>
             <TvCommandRouter />
+            <NativeBackButtonHandler />
             <ProfileGate />
             <RouteErrorBoundary>
               <Routes>

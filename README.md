@@ -24,3 +24,20 @@ does not include its app ID or backend URL. The ZIP also contains metadata for
 provider and live-channel images without their underlying image files, so those
 assets are not available on Pages unless their original asset service is
 configured.
+
+## Android TV APK
+
+The Capacitor Android wrapper uses the existing `dist/client` application bundle.
+Build and sync it before running Gradle:
+
+```bash
+npm run build:android
+npm run sync:android
+cd android
+./gradlew assembleDebug bundleDebug
+```
+
+The debug APK and AAB are written under `android/app/build/outputs/`. A release
+build requires the app owner's signing key. Base44 authentication and data
+requests also require the original app ID and backend URL, which were not
+included in the extracted project.

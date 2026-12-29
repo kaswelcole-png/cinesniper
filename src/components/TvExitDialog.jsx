@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { App as CapacitorApp } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
 
 export const TV_EXIT_EVENT = "cinider:tv-exit-dialog";
 
@@ -36,11 +38,12 @@ export default function TvExitDialog() {
   }, [open]);
 
   const exitApp = () => {
-    try {
+    if (Capacitor.isNativePlatform()) {
+      CapacitorApp.exitApp().catch((error) => {
+        console.error("Failed to exit Cinider", error);
+      });
+    } else {
       window.Android?.exitApp?.();
-      window.Capacitor?.Plugins?.App?.exitApp?.();
-    } catch {
-      /* Native exit is unavailable outside an Android wrapper. */
     }
     setOpen(false);
   };

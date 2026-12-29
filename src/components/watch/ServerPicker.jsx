@@ -1,46 +1,33 @@
 import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
+import { checkPlayerServer, getCachedPlayerServerStatus } from "@/lib/playerServerStatus";
 
-const STATUS_TEXT = { checking: "Checking…", working: "Working", offline: "Offline" };
+const STATUS_TEXT = { checking: "Checking…", online: "Online", offline: "Offline" };
 const STATUS_STYLE = {
   checking: "bg-white/10 text-white/60",
-  working: "bg-emerald-500/20 text-emerald-300",
+  online: "bg-emerald-500/20 text-emerald-300",
   offline: "bg-destructive/20 text-destructive",
 };
 
 /**
  * Server list down the right edge, laid out like the episode panel. A server is
- * marked working as soon as it answers at all; only one that never answers is
+ * marked online as soon as it answers at all; only one that never answers is
  * marked offline.
  */
 export default function ServerPicker({ options, active, urlFor, onPick, onClose }) {
-  const [status, setStatus] = useState(() => Object.fromEntries(options.map((option) => [option.id, "checking"])));
+  const [status, setStatus] = useState(() => Object.fromEntries(
+    options.map((option) => [option.id, getCachedPlayerServerStatus(urlFor?.(option.id))]),
+  ));
 
   useEffect(() => {
     let cancelled = false;
 
-    const probe = async (option) => {
-      const url = urlFor?.(option.id);
-      if (!url) return [option.id, "working"];
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 6000);
-      try {
-        await fetch(url, { mode: "no-cors", cache: "no-store", signal: controller.signal });
-        return [option.id, "working"];
-      } catch {
-        return [option.id, "offline"];
-      } finally {
-        clearTimeout(timer);
-      }
-    };
-
-    Promise.all(options.map(probe)).then((results) => {
+    Promise.all(options.map(async (option) => [
+      option.id,
+      await checkPlayerServer(urlFor?.(option.id)),
+    ])).then((results) => {
       if (cancelled) return;
-      const entries = Object.fromEntries(results);
-      const anyWorking = Object.values(entries).some((value) => value === "working");
-      // When nothing can be probed (blocked network), trust the list instead of
-      // calling every server offline.
-      setStatus(anyWorking ? entries : Object.fromEntries(options.map((option) => [option.id, "working"])));
+      setStatus(Object.fromEntries(results));
     });
 
     return () => {
