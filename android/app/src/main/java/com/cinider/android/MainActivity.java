@@ -1,4 +1,4 @@
-package com.cinider.app;
+package com.cinider.android;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
