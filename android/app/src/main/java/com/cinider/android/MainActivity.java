@@ -336,7 +336,8 @@ public class MainActivity extends BridgeActivity {
             if (!(popup || isPlayerContext(view))) return super.shouldOverrideUrlLoading(view, request);
 
             Uri target = request.getUrl();
-            if (!request.isForMainFrame() && isWebScheme(target)) return false;
+            // Let embeds load their automatic frame content; gate tapped links and top-frame navigation.
+            if (!request.isForMainFrame() && isWebScheme(target) && !request.hasGesture()) return false;
             if (popup && request.isForMainFrame() && popupInitialLoadAllowances.remove(view) && isWebScheme(target)) {
                 return false;
             }
